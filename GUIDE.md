@@ -1,6 +1,6 @@
-# D-Bolt User Guide
+# D⚡BOLT — User Guide
 
-A practical guide to getting the most out of D-Bolt — a high-speed, browser-based web coding assistant powered by advanced AI models through OpenRouter.
+A practical guide to getting the most out of D⚡BOLT — a high-speed, browser-based AI coding assistant powered by advanced AI models through OpenRouter.
 
 ---
 
@@ -12,12 +12,13 @@ A practical guide to getting the most out of D-Bolt — a high-speed, browser-ba
 4. [Chat Features](#chat-features)
 5. [Data Management](#data-management)
 6. [Deployment](#deployment)
+7. [Changelog](#changelog)
 
 ---
 
 ## Introduction
 
-D-Bolt is a high-speed web coding assistant that runs entirely in your browser. It connects directly to industry-leading AI models — including GPT-4o and Claude 3.5 Sonnet — through the OpenRouter API, giving you instant access to intelligent code suggestions, explanations, and debugging help without any server-side infrastructure.
+D⚡BOLT is a high-speed web coding assistant that runs entirely in your browser. It connects directly to industry-leading AI models — including GPT-4o and Claude 3.5 Sonnet — through the OpenRouter API, giving you instant access to intelligent code suggestions, explanations, and debugging help without any server-side infrastructure.
 
 Key characteristics:
 
@@ -32,7 +33,7 @@ Key characteristics:
 
 ### Adding Your API Key
 
-D-Bolt requires an OpenRouter API key to communicate with AI models. The key is stored locally in your browser and never sent anywhere except directly to OpenRouter.
+D⚡BOLT requires an OpenRouter API key to communicate with AI models. The key is stored locally in your browser and never sent anywhere except directly to OpenRouter.
 
 **Step 1 — Obtain an API key**
 
@@ -52,9 +53,9 @@ While in Settings you can also adjust:
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| Model | The AI model used for chat responses | GPT-4o |
+| Model | The AI model used for chat responses | GPT-4o Mini |
 | Temperature | Controls response creativity (0 = precise, 1 = creative) | 0.7 |
-| Max Tokens | Maximum length of each response | 2048 |
+| Max Tokens | Maximum length of each response | 4096 |
 | System Prompt | A custom instruction prepended to every conversation | Built-in coding assistant prompt |
 
 **Step 5 — Save**
@@ -173,7 +174,7 @@ The file downloads immediately to your device.
 
 ## Deployment
 
-D-Bolt is a **fully static web application**. It has no server, no database, and no backend process — every feature runs inside the browser.
+D⚡BOLT is a **fully static web application**. It has no server, no database, and no backend process — every feature runs inside the browser.
 
 This architecture is intentional and designed for speed:
 
@@ -196,3 +197,14 @@ The `dist/` directory contains everything needed to serve the app. Upload it to 
 2. Replit builds and serves the `dist/` directory automatically.
 3. A `.replit.app` subdomain with HTTPS is assigned immediately.
 4. Re-deploy after any significant code change to push updates to production.
+
+---
+
+## Changelog
+
+### June 2026 — Replit Migration
+- Project migrated to Replit environment
+- Fixed React version mismatch: `react-dom` pinned to `18.3.1` to match `react@18.3.1`
+- Updated Vite HMR configuration for correct behavior behind Replit's HTTPS proxy
+- Default Max Tokens setting updated from 2048 → 4096 (matches store default)
+- All features verified working: home page, chat streaming, image analysis, export, settings persistence

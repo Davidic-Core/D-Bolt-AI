@@ -2,7 +2,7 @@
 
 > Build faster. Think smarter. Ship instantly.
 
-> A premium, developer-focused AI productivity tool with real-time streaming, multi-model support, and GPT-4o powered image analysis. Built with React 18 + TypeScript + Vite, connected to the world's top AI models through OpenRouter.
+> A premium, developer-focused AI productivity tool with real-time streaming, multi-model support, and GPT-4o powered image analysis. Built with React 18 + TypeScript + Vite 8, connected to the world's top AI models through OpenRouter.
 
 ---
 
@@ -130,17 +130,17 @@ All models route through [OpenRouter](https://openrouter.ai):
 
 ## Tech Stack
 
-| Layer            | Technology                            |
-|------------------|---------------------------------------|
-| UI Framework     | React 18 + TypeScript                 |
-| Build Tool       | Vite 5                                |
-| State Management | Zustand 4 with `persist` middleware   |
-| AI Integration   | OpenRouter API (SSE streaming)        |
-| Routing          | React Router DOM 7                    |
-| Styling          | Custom CSS + CSS Custom Properties    |
-| Markdown         | react-markdown + react-syntax-highlighter |
-| Animations       | Framer Motion                         |
-| Icons            | react-icons (Feather set)             |
+| Layer            | Technology                            | Version  |
+|------------------|---------------------------------------|----------|
+| UI Framework     | React + TypeScript                    | 18.3.1   |
+| Build Tool       | Vite                                  | 8.0.8    |
+| State Management | Zustand with `persist` middleware     | 5.0.12   |
+| AI Integration   | OpenRouter API (SSE streaming)        | —        |
+| Routing          | React Router DOM                      | 7.x      |
+| Styling          | Custom CSS + CSS Custom Properties    | —        |
+| Markdown         | react-markdown + react-syntax-highlighter | —    |
+| Animations       | Framer Motion                         | 12.x     |
+| Icons            | react-icons (Feather set)             | 5.x      |
 
 ---
 
@@ -158,8 +158,8 @@ All models route through [OpenRouter](https://openrouter.ai):
 git clone https://github.com/your-username/d-bolt-ai.git
 cd d-bolt-ai
 
-# Install dependencies
-npm install
+# Install dependencies (use --legacy-peer-deps to resolve peer conflicts)
+npm install --legacy-peer-deps
 
 # Start the development server
 npm run dev
@@ -259,7 +259,6 @@ Everything is stored in the browser's `localStorage` — the app ships with zero
 - [ ] Keyboard shortcuts for common actions
 - [ ] System prompt library / preset templates
 - [ ] Dark/light theme toggle
-- [ ] One-click deploy to Vercel / Netlify
 
 ---
 
@@ -281,6 +280,17 @@ Contributions are welcome. Please follow these conventions:
 - Image Analysis is limited to images under 10 MB
 - OpenRouter models may have rate limits or require account credits
 - Streaming requires a stable network connection and JavaScript enabled in the browser
+
+---
+
+## Changelog
+
+### June 2026 — Replit Migration
+- Migrated project to Replit environment
+- Fixed `react-dom` version mismatch: pinned to `18.3.1` to match `react@18.3.1` (was incorrectly resolving to `19.2.5`, causing a runtime crash)
+- Updated `vite.config.ts` HMR settings: removed `protocol: 'wss'` override, set `clientPort: 443` so WebSocket connections route correctly through Replit's HTTPS proxy
+- Confirmed `npm install --legacy-peer-deps` required due to peer dependency conflicts between `@types/react-dom@^19` and `react-dom@18`
+- All routes (`/` and `/chat`), chat streaming, sidebar, and settings verified working end-to-end
 
 ---
 

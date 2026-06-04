@@ -7,10 +7,10 @@ Internal reference for developing, debugging, and deploying D⚡BOLT on Replit. 
 ## Quick Start
 
 ```bash
-npm install       # Install all dependencies
-npm run dev       # Start Vite dev server on port 5000
-npm run build     # TypeScript compile + Vite production bundle → dist/
-npm run preview   # Serve the production build locally
+npm install --legacy-peer-deps   # Install all dependencies (--legacy-peer-deps required)
+npm run dev                      # Start Vite dev server on port 5000
+npm run build                    # TypeScript compile + Vite production bundle → dist/
+npm run preview                  # Serve the production build locally
 ```
 
 The app is proxied through Replit's preview pane. Always use the Replit preview URL — not `localhost` — to view the running app.
@@ -21,14 +21,14 @@ The app is proxied through Replit's preview pane. Always use the Replit preview 
 
 ### Stack
 
-| Layer            | Technology                              | Notes                                      |
-|------------------|-----------------------------------------|--------------------------------------------|
-| UI Framework     | React 18 + TypeScript                   | Strict mode, `react-jsx` transform         |
-| Build Tool       | Vite 5 (port 5000, host 0.0.0.0)       | ESM, fast HMR, Rollup production bundle    |
-| State Management | Zustand 4 with `persist` middleware     | localStorage key: `d-bolt-ai-storage`      |
-| AI Integration   | OpenRouter API                          | SSE streaming, fetch-based, client-side    |
-| Routing          | React Router DOM 7                      | Hash-free client-side routing              |
-| Styling          | Custom CSS + CSS Custom Properties      | Dark theme via `:root` variables           |
+| Layer            | Technology                              | Version  | Notes                                      |
+|------------------|-----------------------------------------|----------|--------------------------------------------|
+| UI Framework     | React + TypeScript                      | 18.3.1   | Strict mode, `react-jsx` transform         |
+| Build Tool       | Vite (port 5000, host 0.0.0.0)         | 8.0.8    | ESM, fast HMR, Rollup production bundle    |
+| State Management | Zustand with `persist` middleware       | 5.0.12   | localStorage key: `d-bolt-ai-storage`      |
+| AI Integration   | OpenRouter API                          | —        | SSE streaming, fetch-based, client-side    |
+| Routing          | React Router DOM                        | 7.x      | Hash-free client-side routing              |
+| Styling          | Custom CSS + CSS Custom Properties      | —        | Dark theme via `:root` variables           |
 
 ### Application Routes
 
@@ -62,16 +62,16 @@ App.tsx  (BrowserRouter + ErrorBoundary)
 
 ### Key Files
 
-| File                      | Responsibility                                                      |
-|---------------------------|---------------------------------------------------------------------|
-| `src/App.tsx`             | Root layout, routing, lazy-loaded HomePage                          |
-| `src/pages/HomePage.tsx`  | Home page + self-contained `ImageAnalysisSection` component         |
-| `src/pages/HomePage.css`  | All home page styles: hero, drop zone, result card, copy button     |
-| `src/components/ChatArea.tsx` | Core chat orchestration: send, stream, abort, regenerate, export |
-| `src/store/chatStore.ts`  | Zustand store — all persisted and ephemeral app state               |
-| `src/utils/ai.ts`         | `streamCompletion()` (chat) + `analyzeImageStream()` (vision)       |
-| `src/types/index.ts`      | `Message`, `ChatSession`, `AppSettings` TypeScript interfaces       |
-| `vite.config.ts`          | Vite server config for Replit proxy compatibility                   |
+| File                          | Responsibility                                                      |
+|-------------------------------|---------------------------------------------------------------------|
+| `src/App.tsx`                 | Root layout, routing, lazy-loaded HomePage                          |
+| `src/pages/HomePage.tsx`      | Home page + self-contained `ImageAnalysisSection` component         |
+| `src/pages/HomePage.css`      | All home page styles: hero, drop zone, result card, copy button     |
+| `src/components/ChatArea.tsx` | Core chat orchestration: send, stream, abort, regenerate, export    |
+| `src/store/chatStore.ts`      | Zustand store — all persisted and ephemeral app state               |
+| `src/utils/ai.ts`             | `streamCompletion()` (chat) + `analyzeImageStream()` (vision)       |
+| `src/types/index.ts`          | `Message`, `ChatSession`, `AppSettings` TypeScript interfaces       |
+| `vite.config.ts`              | Vite server config for Replit proxy compatibility                   |
 
 ---
 
@@ -180,20 +180,26 @@ AppSettings   { apiKey, selectedModel, systemPrompt, temperature, maxTokens }
 ## Vite Configuration
 
 ```ts
-// vite.config.ts
+// vite.config.ts  (current — June 2026)
 server: {
   host: true,                        // 0.0.0.0 — required for Replit proxy
   port: 5000,
   strictPort: true,                  // Fail fast if port is taken
   allowedHosts: ['.replit.dev', '.replit.app', 'localhost'],
   hmr: {
-    protocol: 'wss',                 // Secure WS through Replit HTTPS proxy
-    clientPort: 443,
+    clientPort: 443,                 // Route HMR WebSocket through Replit's HTTPS proxy
   },
 }
 ```
 
-**HMR note:** WebSocket HMR connections through Replit's proxy will log `ERR_CONNECTION_REFUSED` in the browser console — this is expected and does not affect functionality. The app polls for server reconnection automatically.
+**HMR note:** The `protocol: 'wss'` override was removed — setting only `clientPort: 443` is sufficient for Replit's proxy and avoids `ERR_CONNECTION_REFUSED` console errors during development.
+
+---
+
+## Dependency Notes
+
+- **`npm install --legacy-peer-deps`** is required. `@types/react-dom@^19` conflicts with `react-dom@18` at the peer-dep level. The `--legacy-peer-deps` flag bypasses the conflict without affecting runtime behavior.
+- `react` and `react-dom` must be the **same major+minor version** (`18.3.1`). A mismatch (e.g. react@18 + react-dom@19) causes a runtime crash: `TypeError: Cannot read properties of undefined (reading 'S')`.
 
 ---
 
@@ -270,6 +276,8 @@ Cyan highlights (`#22d3ee`, `rgba(6,182,212,...)`) are used directly where a glo
 | "Image must be under 10 MB" | File too large | Compress or resize the image before uploading |
 | Image analysis result not streaming | SSE issue | Open DevTools Network tab and inspect the `/chat/completions` request response |
 | Copy button has no effect | Clipboard API blocked | Ensure the site is served over HTTPS (Replit proxy provides this) |
+| Runtime crash on load (`TypeError: Cannot read properties of undefined (reading 'S')`) | react / react-dom version mismatch | Run `npm install react@18.3.1 react-dom@18.3.1 --legacy-peer-deps` |
+| `npm install` peer conflict error | @types/react-dom@19 vs react-dom@18 | Always use `npm install --legacy-peer-deps` |
 
 ---
 
@@ -284,6 +292,16 @@ Cyan highlights (`#22d3ee`, `rgba(6,182,212,...)`) are used directly where a glo
 
 ---
 
+## Changelog
+
+### June 2026 — Replit Migration
+- Fixed `react-dom` version mismatch: downgraded from `19.2.5` → `18.3.1` to match `react@18.3.1`; mismatch caused a fatal runtime crash (`TypeError: Cannot read properties of undefined (reading 'S')`)
+- Updated `vite.config.ts`: removed `protocol: 'wss'` from HMR config; `clientPort: 443` alone is sufficient for Replit's proxy and resolves blank preview pane
+- Documented `--legacy-peer-deps` requirement for `npm install` due to `@types/react-dom@^19` peer conflict
+- All features verified end-to-end via automated Playwright tests: home page render, chat UI load, sidebar, message input
+
+---
+
 ## Maintenance Notes
 
 Update this file whenever:
@@ -292,3 +310,8 @@ Update this file whenever:
 - The Vite config, port, or `allowedHosts` changes
 - A new AI function is added to `src/utils/ai.ts`
 - The deployment or build process changes
+- Package versions are updated or pinned
+
+## User Preferences
+
+(Add any user-specific preferences here as they are confirmed.)
